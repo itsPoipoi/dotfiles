@@ -58,5 +58,10 @@ use = "dedukun/relative-motions"
 rev = "a603d9e"
 hash = "e02a788e5b8ae0fb47fd0193dda589cc"
 
+[[plugin.deps]]
+use = "itsPoipoi/localsend-cli"
+rev = "a898775"
+hash = "3e8f642a813266562b54021e1abc49df"
+
 [flavor]
 deps = []

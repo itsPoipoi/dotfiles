@@ -9,6 +9,10 @@ keymap = [
 
   ###### Plugins START
 
+  # localsend-cli
+  { on = "<C-l>", run = "plugin localsend-cli", desc = "Send via LocalSend" },
+  { on = "<A-l>", run = "plugin localsend-cli -- --pick", desc = "Send via LocalSend to alias/IP" },
+
   # fazif
   { on = "<A-f>", run = "plugin fazif fzfall", desc = "Find files/directories with fd and fzf" },
   { on = "<C-t>", run = "plugin fazif fzffile", desc = "Find files with fd and fzf" },
