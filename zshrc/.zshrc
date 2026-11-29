@@ -258,6 +258,7 @@ alias sshfs='sshfs -o reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,idm
 # General
 alias sht="systemctl poweroff --no-wall"
 alias rbt="systemctl reboot --no-wall"
+alias slp="sudo systemd-run --on-active=4s /usr/bin/systemctl suspend"
 alias ezrc='\nvim ~/.zshrc'
 alias src="clear; source ~/.zshrc"
 
