@@ -46,3 +46,10 @@ prepend_fetchers = [
   { id = "git", url = "*/", run = "git", group = "git" },
   { url = "zippity://*", run = "zippity", prio = "high", group = "mime" },
 ]
+
+prepend_spotters = [
+  { mime = 'audio/mpegurl', run = 'code' }, # ignore .m3u files
+  { mime = "audio/*", run = "spot-audio" },
+  { mime = "video/*", run = "spot-video" },
+  { mime = "image/*", run = "spot-image" },
+]

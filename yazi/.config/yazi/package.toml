@@ -59,6 +59,26 @@ rev = "d46e17f"
 hash = "dd29c8dbdfff0b6803fbc866bc445b08"
 
 [[plugin.deps]]
+use = "AminurAlam/yazi-plugins:spot"
+rev = "d46e17f"
+hash = "84e07a43ea3166ca4d6a33ec5c6827c3"
+
+[[plugin.deps]]
+use = "AminurAlam/yazi-plugins:spot-audio"
+rev = "d46e17f"
+hash = "4eb64572721410a8b05629de4c93dd38"
+
+[[plugin.deps]]
+use = "AminurAlam/yazi-plugins:spot-video"
+rev = "d46e17f"
+hash = "1e3ea3fe62450615ceca63910c9b629b"
+
+[[plugin.deps]]
+use = "AminurAlam/yazi-plugins:spot-image"
+rev = "d46e17f"
+hash = "779bec9dc4f028ec148915cef1e4da44"
+
+[[plugin.deps]]
 use = "GianniBYoung/rsync"
 rev = "b5c657a"
 hash = "72828957273094ed0ef52792e3290900"
