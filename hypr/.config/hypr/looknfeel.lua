@@ -19,6 +19,7 @@ hl.config({
   },
   misc = {
     vrr = 3,
+    vrr_hold_frames = "disable",
   }
 })
 
