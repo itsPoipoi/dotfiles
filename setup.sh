@@ -53,7 +53,7 @@ install_system_deps() {
   mkdir -p "$HOME/.config/Thunar" || print_error "Failed to create Thunar config directory"
   mkdir -p "$HOME/.config/xfce4" || print_error "Failed to create xfce4 config directory"
 
-  if ! yay -S --noconfirm --needed base-devel gcc make yazi ffmpeg dua-cli 7zip ouch nushell jq sshfs rsync poppler lsof fzf tumbler zoxide glow grc eza tree-sitter-cli npm pandoc-cli nwg-displays libcanberra sound-theme-freedesktop resvg imagemagick ueberzugpp git ripgrep fd unzip neovim trash-cli bat fastfetch stow man-db less zsh; then
+  if ! yay -S --noconfirm --needed base-devel gcc make yazi ffmpeg dua-cli 7zip lz4 unarchiver rar ouch nushell jq sshfs rsync poppler lsof fzf tumbler zoxide glow grc eza tree-sitter-cli npm pandoc-cli nwg-displays libcanberra sound-theme-freedesktop resvg imagemagick ueberzugpp git ripgrep fd unzip neovim trash-cli bat fastfetch stow man-db less zsh; then
     print_error "Failed to install base packages"
     return 1
   fi
@@ -80,6 +80,8 @@ install_system_deps() {
   yay -R --noconfirm fcitx5-qt 2>/dev/null || true
   yay -R --noconfirm fcitx5-gtk 2>/dev/null || true
   yay -R --noconfirm fcitx5 2>/dev/null || true
+  mkdir -p "$HOME/.local/bin"
+  ln -s "$(command -v 7z)" "$HOME/.local/bin/7zz"
 
   print_success "System dependencies installed."
 }
