@@ -1,3 +1,4 @@
+require("folder-rules"):setup()
 require("recycle-bin"):setup()
 
 require('preview-git'):setup()
