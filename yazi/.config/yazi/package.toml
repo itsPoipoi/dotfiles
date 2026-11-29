@@ -79,16 +79,6 @@ rev = "d46e17f"
 hash = "779bec9dc4f028ec148915cef1e4da44"
 
 [[plugin.deps]]
-use = "GianniBYoung/rsync"
-rev = "b5c657a"
-hash = "72828957273094ed0ef52792e3290900"
-
-[[plugin.deps]]
-use = "dedukun/relative-motions"
-rev = "a603d9e"
-hash = "e02a788e5b8ae0fb47fd0193dda589cc"
-
-[[plugin.deps]]
 use = "AminurAlam/yazi-plugins:preview-git"
 rev = "d46e17f"
 hash = "ca181f8168078f5edaa36d9e6c1b7c64"
@@ -97,6 +87,21 @@ hash = "ca181f8168078f5edaa36d9e6c1b7c64"
 use = "Sonico98/exifaudio"
 rev = "4506f9d"
 hash = "4761fffb60a12d37096c34a356380cdf"
+
+[[plugin.deps]]
+use = "AnirudhG07/rich-preview"
+rev = "02597c4"
+hash = "33982a6e2d6df07619a2a0fc163a0950"
+
+[[plugin.deps]]
+use = "GianniBYoung/rsync"
+rev = "b5c657a"
+hash = "72828957273094ed0ef52792e3290900"
+
+[[plugin.deps]]
+use = "dedukun/relative-motions"
+rev = "a603d9e"
+hash = "e02a788e5b8ae0fb47fd0193dda589cc"
 
 [flavor]
 deps = []
