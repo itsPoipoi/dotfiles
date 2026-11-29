@@ -4,11 +4,6 @@ rev = "1ef5fe0"
 hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[plugin.deps]]
-use = "yazi-rs/plugins:jump-to-char"
-rev = "1ef5fe0"
-hash = "7a4b4237223aaa94e589d1c01a23542a"
-
-[[plugin.deps]]
 use = "ndtoan96/ouch"
 rev = "596b666"
 hash = "c2f4f4aca257dcceafa9e3b828dbf1c9"
@@ -57,6 +52,11 @@ hash = "3e8f642a813266562b54021e1abc49df"
 use = "hawkff/zippity:zippity"
 rev = "aec10be"
 hash = "464111f9707298d34ca69b001a440173"
+
+[[plugin.deps]]
+use = "AminurAlam/yazi-plugins:fchar"
+rev = "d46e17f"
+hash = "dd29c8dbdfff0b6803fbc866bc445b08"
 
 [[plugin.deps]]
 use = "GianniBYoung/rsync"

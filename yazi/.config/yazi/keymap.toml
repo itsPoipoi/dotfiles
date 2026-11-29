@@ -42,9 +42,6 @@ keymap = [
   { on = "<C-t>", run = "plugin fazif fzffile", desc = "Find files with fd and fzf" },
   { on = "<A-c>", run = "plugin fazif fzfdir", desc = "Find directories with fd and fzf" },
 
-  # jump-to-char
-  { on = "s", run = "plugin jump-to-char", desc = "Jump to char" },
-
   # relative-motions
   { on = "1", run = "plugin relative-motions 1", desc = "Move in relative steps" },
   { on = "2", run = "plugin relative-motions 2", desc = "Move in relative steps" },

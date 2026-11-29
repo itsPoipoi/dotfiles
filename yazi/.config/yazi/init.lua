@@ -5,6 +5,22 @@ require("git"):setup({
 	order = 1500,
 })
 
+require('fchar'):setup({
+  -- if true: f -> file, File, FILE
+  insensitive = true,
+  -- if true: f -> file, .file, @file, #file, ...file
+  skip_symbols = true,
+  -- if {"yazi-"}: f -> file, yazi-file
+  skip_prefix = {},
+  aliases = {},
+  keys = {
+    start = 's',   --  ff -> file
+    -- ext = 'A-S-C-E',     --  ef -> name.fs
+    -- word = 'A-S-C-R',    --  Ff -> file, also-file
+    -- all = 'A-S-C-F', -- ^ff -> file, also-file, twofile, elf
+  },
+})
+
 require("relative-motions"):setup({
 	show_numbers = "relative_absolute", -- relative_absolute or none
 	show_motion = true,
