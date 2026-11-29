@@ -6,7 +6,7 @@
 local utils = require(".utils")
 
 -- Import the configuration module
-local config_utils = require(".main")
+local config_utils = require(".config")
 
 -- Import the required constants
 local ItemGroup = require(".constants").ItemGroup
@@ -32,7 +32,7 @@ local function get_archive_paths(args, config)
 	if archive_path then return archive_path end
 
 	-- Otherwise, get the item group
-	local item_group = utils.get_item_group(config)
+	local item_group = require(".augment").get_item_group(config)
 
 	-- If there is no item group
 	if not item_group then return end
@@ -129,7 +129,7 @@ function M:entry(job)
 	if utils.table_pop(args, "remove", false) then
 
 		-- If the current directory is protected
-		if config_utils.current_directory_protected() then
+		if config_utils.path_is_protected() then
 
 			-- Show the delete confirmation prompt
 			local user_confirmation = utils.show_delete_prompt(archive_path)

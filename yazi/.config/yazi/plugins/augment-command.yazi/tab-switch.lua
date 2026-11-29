@@ -40,7 +40,7 @@ local exec = ya.sync(function(_, args, config)
 
 	-- Iterate from the number of current open tabs
 	-- to the given tab number
-	for _ = number_of_open_tabs, tab_index - 1 do
+	for _ = number_of_open_tabs, tab_index do
 
 		-- Call the tab create command
 		ya.emit("tab_create", { current_tab.cwd })
@@ -62,7 +62,7 @@ end)
 function M:entry(job)
 
 	-- Get the arguments and the configuration
-	local args, config = require(".main").parse_args_and_init(job)
+	local args, config = require(".config").parse_args_and_init(job)
 
 	-- Call the function to execute the tab switch command
 	exec(args, config)

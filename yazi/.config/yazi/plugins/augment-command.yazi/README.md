@@ -17,9 +17,7 @@ inspired by the [Yazi tips page][yazi-tips-page], the
   - [Extract (`extract`)](#extract-extract)
   - [Enter (`enter`)](#enter-enter)
   - [Leave (`leave`)](#leave-leave)
-  - [Rename (`rename`)](#rename-rename)
   - [Remove (`remove`)](#remove-remove)
-  - [Copy (`copy`)](#copy-copy)
   - [Create (`create`)](#create-create)
   - [Shell (`shell`)](#shell-shell)
     - [Passing arguments to the `shell` command](#passing-arguments-to-the-shell-command)
@@ -29,6 +27,7 @@ inspired by the [Yazi tips page][yazi-tips-page], the
   - [Quit (`quit`)](#quit-quit)
   - [Arrow (`arrow`)](#arrow-arrow)
 - [New commands](#new-commands)
+  - [Augment (`augment`)](#augment-augment)
   - [Parent arrow (`parent-arrow`)](#parent-arrow-parent-arrow)
   - [First file (`first-file`)](#first-file-first-file)
   - [Archive (`archive`)](#archive-archive)
@@ -72,6 +71,7 @@ ya pkg upgrade
 | ----------------------------------- | --------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `prompt`                            | `true` or `false`                                         | `false`   | Create a prompt to choose between hovered and selected items when both exist. If this option is disabled, selected items will only be operated on when the hovered item is selected, otherwise the hovered item will be the default item that is operated on.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `default_item_group_for_prompt`     | `hovered`, `selected` or `none`                           | `hovered` | The default item group to operate on when the prompt is submitted without any value. This only takes effect if `prompt` is set to `true`, otherwise this option doesn't do anything. `hovered` means the hovered item is operated on, `selected` means the selected items are operated on, and `none` just cancels the operation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `use_yazi_item_group`               | `true` or `false`                                         | `false`   | Whether to use Yazi's default item group, which is always the selected items if there are items selected, otherwise, the hovered item is used. When this option is set to `true`, it overrides the `prompt` and `default_item_group_for_prompt` variable and the plugin will never show a prompt, even when `prompt` is set to `true`. The `default_item_group_for_prompt` configuration option is therefore also obsolete when this option is set to `true`.                                                                                                                                                                                                                                                                                                                                                                     |
 | `smart_enter`                       | `true` or `false`                                         | `true`    | Use one command to open files or enter a directory. With this option set, the `enter` and `open` commands will both call the `enter` command when a directory is hovered and call the `open` command when a regular file is hovered. You can also enable this behaviour by passing the `--smart` flag to the `enter` or `open` commands.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `smart_paste`                       | `true` or `false`                                         | `false`   | Paste items into a directory without entering it. The behaviour is exactly the same as the [smart paste tip on Yazi's documentation][smart-paste-tip]. Setting this option to `false` will use the default `paste` behaviour. You can also enable this behaviour by passing the `--smart` flag to the `paste` command.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `smart_tab_create`                  | `true` or `false`                                         | `false`   | Create tabs in the directory that is being hovered instead of the current directory. The behaviour is exactly the same as the [smart tab tip on Yazi's documentation][smart-tab-tip]. Setting this option to `false` will use the default `tab_create` behaviour, which means you need to pass the `--current` flag to the command. You can also enable this behaviour by passing the `--smart` flag to the `tab_create` command.                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -94,7 +94,8 @@ ya pkg upgrade
 | `smooth_scrolling`                  | `true` or `false`                                         | `false`   | Self-explanatory, this option enables smooth scrolling.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `scroll_delay`                      | A floating point number, like `0.02`, `0.05`, `0.1`, etc. | `0.02`    | The delay, in seconds, between each call of the `arrow` command to scroll through the file list. The smaller the `scroll_delay`, the faster the file list is scrolled. Avoid setting a `scroll_delay` that is more than `1` second. This is due to the plugin being asynchronous, which will result in the plugin continuing to call the `arrow` command even when the directory has changed, or when you are in a different application that doesn't block Yazi, resulting in unexpected behaviour.                                                                                                                                                                                                                                                                                                                              |
 | `wraparound_file_navigation`        | `true` or `false`                                         | `true`    | Wrap around from the bottom to the top or from the top to the bottom when using the `arrow` or `parent-arrow` command to navigate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `protected_directories`             | `string[]`                                                | `{}`      | A list of **absolute** paths to directories that are excluded from forced deletion. Basically, if an item is in one of the directories in `protected_directories`, the confirmation prompt will appear even when the `--force` flag is passed. This option also causes a prompt to appear when using the `--remove` flag for the `extract` and `archive` commands.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `unyank_after_paste`                | `true` or `false`                                         | `false`   | Self-explanatory, this option causes the plugin to emit the `unyank` command after emitting the `paste` command. You can also enable this behaviour by passing the `--unyank` flag to the `paste` command.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `protected_path_patterns`           | `string[]`                                                | `{}`      | A list of **Lua patterns** to paths that are excluded from forced deletion. Basically, if an item matches one of the patterns in `protected_path_patterns`, the confirmation prompt will appear even when the `--force` flag is passed. This option also causes a prompt to appear when using the `--remove` flag for the `extract` and `archive` commands.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 If you would like to use the default configuration, which is shown below, you
 don't need to add anything to your `~/.config/yazi/init.lua` file on Linux and
@@ -105,9 +106,10 @@ macOS, or your `%AppData%\yazi\config\init.lua` file on Windows.
 -- %AppData%\yazi\config\init.lua for Windows
 
 -- Using the default configuration
-require("augment-command"):setup({
+require("augment-command.config").setup({
     prompt = false,
     default_item_group_for_prompt = "hovered",
+    use_yazi_item_group = false,
     smart_enter = true,
     smart_paste = false,
     smart_tab_create = false,
@@ -130,7 +132,8 @@ require("augment-command"):setup({
     smooth_scrolling = false,
     scroll_delay = 0.02,
     wraparound_file_navigation = true,
-    protected_directories = {},
+    unyank_after_paste = false,
+    protected_path_patterns = {},
 })
 ```
 
@@ -145,23 +148,25 @@ configuration is shown below:
 -- %AppData%\yazi\config\init.lua for Windows
 
 -- Custom configuration
-require("augment-command"):setup({
+require("augment-command.config").setup({
     prompt = true,
     default_item_group_for_prompt = "none",
+    use_yazi_item_group = true,
     open_file_after_creation = true,
     enter_directory_after_creation = true,
     extract_retries = 5,
     encrypt_archives = true,
     smooth_scrolling = true,
     wraparound_file_navigation = false,
-    protected_directories = {"/bin/", "/usr/bin/"},
+    unyank_after_paste = true,
+    protected_path_patterns = {"/bin", "/usr/bin"},
 })
 ```
 
 ## What about the commands are augmented?
 
 All commands that can operate on multiple files and directories, like `open`,
-`rename`, `remove` and `shell`, as well as the new commands `extract`,
+`remove` and `shell`, as well as the new commands `augment`, `extract`,
 `archive`, `editor` and `pager`, now determine an item group to operate on. By
 default, the command will operate on the hovered item, unless the hovered item
 is also selected, then it will operate on the selected items.
@@ -278,7 +283,7 @@ is also selected, then it will operate on the selected items.
 
   [opener]
   extract = [
-      { run = "ya pub augmented-extract --list %s", desc = "Extract here" },
+    { run = "ya pub augmented-extract --list %s", desc = "Extract here" },
   ]
   ```
 
@@ -363,8 +368,8 @@ is also selected, then it will operate on the selected items.
 
   [extract-remove-extracted-archive-video]
 
-- When the item being removed by the `--remove` flag is in the list of
-  `protected_directories`, the plugin prompts for confirmation instead of
+- When the item being removed by the `--remove` flag matches an item in the list
+  of `protected_path_patterns`, the plugin prompts for confirmation instead of
   immediately removing the item even when the `--force` flag is passed.
 
   Video:
@@ -414,28 +419,6 @@ is also selected, then it will operate on the selected items.
   `true`. This allows you to set a key to navigate out of directories without
   skipping the directories that contain only one subdirectory.
 
-### Rename (`rename`)
-
-- The `rename` command is augmented as stated in [this section
-  above][augment-section].
-
-  Videos:
-  - When `must_have_hovered_item` is `true`:
-
-    [rename-must-have-hovered-item-video]
-
-  - When `must_have_hovered_item` is `false`:
-
-    [rename-hovered-item-optional-video]
-
-  - When `prompt` is set to `true`:
-
-    [rename-prompt-video]
-
-  - When `prompt` is set to `false`:
-
-    [rename-behaviour-video]
-
 ### Remove (`remove`)
 
 - The `remove` command is augmented as stated in [this section
@@ -458,35 +441,13 @@ is also selected, then it will operate on the selected items.
 
     [remove-behaviour-video]
 
-- When removing an item that is in the list of `protected_directories`, the
-  plugin prompts for confirmation instead of immediately removing the item even
-  when the `--force` flag was passed.
+- When removing an item matches an item in the list of
+  `protected_path_patterns`, the plugin prompts for confirmation instead of
+  immediately removing the item even when the `--force` flag was passed.
 
   Video:
 
   [remove-protected-directory-video]
-
-### Copy (`copy`)
-
-- The `copy` command is augmented as stated in [this section
-  above][augment-section].
-
-  Videos:
-  - When `must_have_hovered_item` is `true`:
-
-    [copy-must-have-hovered-item-video]
-
-  - When `must_have_hovered_item` is `false`:
-
-    [copy-hovered-item-optional-video]
-
-  - When `prompt` is set to `true`:
-
-    [copy-prompt-video]
-
-  - When `prompt` is set to `false`:
-
-    [copy-behaviour-video]
 
 ### Create (`create`)
 
@@ -705,6 +666,13 @@ of writing the shell command inline in your `keymap.toml` file.
 
 ### Paste (`paste`)
 
+- When `unyank_after_paste` is set to `true`, the `paste` command will emit the
+  `unyank` command after pasting the items.
+- `--unyank` flag to emit the `unyank` command after pasting the items. This
+  flag will cause the `paste` command to always emit the `unyank` command even
+  when `unyank_after_paste` is set to `false`. This allows you to set a key to
+  use this behaviour with the `paste` command instead of using it for every
+  `paste` command.
 - When `smart_paste` is set to `true`, the `paste` command will paste items into
   the hovered directory without entering it. If the hovered item is not a
   directory, the command pastes in the current directory instead. Otherwise,
@@ -816,6 +784,106 @@ of writing the shell command inline in your `keymap.toml` file.
 
 ## New commands
 
+### Augment (`augment`)
+
+- The `augment` command is the command that can augment any arbitrary Yazi
+  command, including plugin commands, as long as they follow Yazi's default
+  behaviour and always act on the selected items, and provide the `--hovered`
+  flag to only operate on the hovered item.
+- This command applies the augment stated in [this section
+  above][augment-section] to any arbitrary Yazi command, which includes plugin
+  commands.
+- To make use of this command, add `augment-command.augment --` in front of any
+  Yazi command to apply the augment stated in [this section
+  above][augment-section], as long as they meet the requirements.
+
+  Examples using the `rename` command:
+
+  ```toml
+  [[mgr.prepend_keymap]]
+  on = "r"
+  run = "plugin augment-command.augment -- rename --cursor=before_ext"
+  desc = "Rename a file or directory"
+
+  [[mgr.prepend_keymap]]
+  on = "R"
+  run = "plugin augment-command.augment -- rename --empty=all"
+  desc = "Rename file and remove the whole file name"
+
+  [[mgr.prepend_keymap]]
+  on = "I"
+  run = "plugin augment-command.augment -- rename --cursor=start"
+  desc = "Rename file at the start of the file name"
+
+  [[mgr.prepend_keymap]]
+  on = "A"
+  run = "plugin augment-command.augment -- rename --cursor=end"
+  desc = "Rename file with the cursor at the end of the file name"
+
+  [[mgr.prepend_keymap]]
+  on = "C"
+  run = "plugin augment-command.augment -- rename --empty=all"
+  desc = "Rename file and remove the whole file name"
+  ```
+
+  Videos:
+  - When `must_have_hovered_item` is `true`:
+
+    [rename-must-have-hovered-item-video]
+
+  - When `must_have_hovered_item` is `false`:
+
+    [rename-hovered-item-optional-video]
+
+  - When `prompt` is set to `true`:
+
+    [rename-prompt-video]
+
+  - When `prompt` is set to `false`:
+
+    [rename-behaviour-video]
+
+  Examples using the `copy` command:
+
+  ```toml
+  [[mgr.prepend_keymap]]
+  on = ["c", "c"]
+  run = "plugin augment-command.augment -- copy path"
+  desc = "Copy the file path"
+
+  [[mgr.prepend_keymap]]
+  on = ["c", "d"]
+  run = "plugin augment-command.augment -- copy dirname"
+  desc = "Copy the directory path"
+
+  [[mgr.prepend_keymap]]
+  on = ["c", "f"]
+  run = "plugin augment-command.augment -- copy filename"
+  desc = "Copy the filename"
+
+  [[mgr.prepend_keymap]]
+  on = ["c", "n"]
+  run = "plugin augment-command.augment -- copy name_without_ext"
+  desc = "Copy the filename without extension"
+  ```
+
+  Videos:
+  - When `must_have_hovered_item` is `true`:
+
+    [copy-must-have-hovered-item-video]
+
+  - When `must_have_hovered_item` is `false`:
+
+    [copy-hovered-item-optional-video]
+
+  - When `prompt` is set to `true`:
+
+    [copy-prompt-video]
+
+  - When `prompt` is set to `false`:
+
+    [copy-behaviour-video]
+
 ### Parent arrow (`parent-arrow`)
 
 - This command behaves like the `arrow` command, but in the parent directory. It
@@ -898,6 +966,11 @@ of writing the shell command inline in your `keymap.toml` file.
 
 ### Archive (`archive`)
 
+> [!WARNING]
+> This command has been deprecated and will be removed in the next Yazi stable
+> release. Please use the official [compress.yazi] plugin instead if you are
+> using nightly Yazi.
+
 - The `archive` command adds the selected or hovered items to an archive, with
   the plugin prompting for an archive name. The archive file extension given
   will be used to determine the type of archive to create.
@@ -959,8 +1032,8 @@ of writing the shell command inline in your `keymap.toml` file.
 
   [archive-remove-archived-files-video]
 
-- When the item being removed by the `--remove` flag is in the list of
-  `protected_directories`, the plugin prompts for confirmation instead of
+- When the item being removed by the `--remove` flag matches an item in the list
+  of `protected_path_patterns`, the plugin prompts for confirmation instead of
   immediately removing the item even when the `--force` flag is passed.
 
   Video:
@@ -1154,7 +1227,7 @@ th.augment_command.archive_title = "Archive name:"
 th.augment_command.quit_title = "Quit?"
 
 -- Call the plugin's setup function
-require("augment-command"):setup()
+require("augment-command.config").setup()
 ```
 
 This method of configuration is to be forward compatible with future versions of
@@ -1326,6 +1399,7 @@ the full licence in the [`LICENSE`][Licence] file.
 [my-yazi-toml]:
   https://github.com/hankertrix/Dotfiles/blob/main/tilde/dot_config/yazi/yazi.toml
 [Licence]: LICENSE
+[compress.yazi]: https://github.com/yazi-rs/plugins/tree/main/compress.yazi
 
 <!-- Videos -->
 
