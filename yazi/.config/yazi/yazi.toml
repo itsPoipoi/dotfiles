@@ -39,6 +39,8 @@ prepend_previewers = [
   { url = "/run/media/USER_NAME/**/*", run = "noop" },
   # Zippity
   { mime = "zippity/member", run = "zippity" },
+  # exifaudio
+  { mime = "audio/*",   run = "exifaudio"},
 ]
 
 prepend_fetchers = [
