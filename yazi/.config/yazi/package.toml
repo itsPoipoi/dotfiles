@@ -54,6 +54,11 @@ rev = "a898775"
 hash = "3e8f642a813266562b54021e1abc49df"
 
 [[plugin.deps]]
+use = "hawkff/zippity:zippity"
+rev = "aec10be"
+hash = "464111f9707298d34ca69b001a440173"
+
+[[plugin.deps]]
 use = "GianniBYoung/rsync"
 rev = "b5c657a"
 hash = "72828957273094ed0ef52792e3290900"
