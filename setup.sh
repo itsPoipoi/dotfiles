@@ -151,6 +151,25 @@ install_remote_luks() {
   fi
 }
 
+# luautf8 makes nvim-spider and the custom mini.ai textobjects Unicode-aware
+# (accented French letters, ’ as punctuation). Loaded from ~/.luarocks by the
+# nvim config (lua/plugins/spider.lua and mini-ai.lua).
+install_luautf8_rock() {
+  if [[ -f "$HOME/.luarocks/lib/lua/5.1/lua-utf8.so" ]]; then
+    echo -e "${GREEN}luautf8 rock already installed.${NC}"
+    return 0
+  fi
+  echo -e "${YELLOW}Installing luautf8 rock for Neovim (LuaJIT / Lua 5.1)...${NC}"
+  if ! yay -S --noconfirm --needed luarocks lua51; then
+    print_error "Failed to install luarocks and lua51"
+    return 1
+  fi
+  if ! luarocks --lua-version 5.1 --local install luautf8; then
+    print_error "Failed to install the luautf8 rock"
+    return 1
+  fi
+}
+
 install_neovim_config() {
   local skip_confirm="$1"
   if [[ ! -f ~/.config/nvim/lua/plugins/yazi.lua ]]; then
@@ -164,11 +183,13 @@ install_neovim_config() {
         print_error "Failed to clone Neovim config repository"
         return 1
       fi
+      install_luautf8_rock
     else
       echo -e "${GREEN}Skipping Neovim config import.${NC}"
     fi
   else
     echo -e "${GREEN}Neovim config already imported.${NC}"
+    install_luautf8_rock
   fi
 }
 
@@ -452,7 +473,7 @@ full_install() {
       [[ -f /etc/tinyssh/root_key ]] && skip_reason="TinySSH config already found"
       ;;
     "neovim_config")
-      [[ -f ~/.config/nvim/lua/plugins/yazi.lua ]] && skip_reason="Neovim config already imported"
+      [[ -f ~/.config/nvim/lua/plugins/yazi.lua && -f ~/.luarocks/lib/lua/5.1/lua-utf8.so ]] && skip_reason="Neovim config and luautf8 already installed"
       ;;
     "limine_config")
       grep 'timeout: 1' /boot/limine.conf &>/dev/null && skip_reason="Limine already configured"
