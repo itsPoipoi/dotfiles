@@ -9,8 +9,8 @@ BLUE=$'\e[0;34m'
 NC=$'\e[0m' # No Color
 
 # Global variables
-MODULES=("system_deps" "shell_setup" "sddm_setup" "layout_setup" "remote_luks" "neovim_config" "limine_config" "ssh_service" "ssh_keys" "git_config" "kanata_setup" "vesktop_setup" "spicetify_setup" "webapps_cleanup" "themes_setup" "plugins_setup" "stow_config" "extras_setup")
-MODULE_NAMES=("System Dependencies" "Shell Setup (zsh)" "SDDM Setup" "Layout Setup" "Remote LUKS" "Neovim Config" "Limine Config" "SSH Service" "SSH Keys" "Git Config" "Kanata Setup" "Vesktop Setup" "Spicetify Setup" "WebApps Cleanup" "Themes Setup" "Plugins Setup" "Stow Config" "Extras Setup")
+MODULES=("system_deps" "shell_setup" "sddm_setup" "layout_setup" "remote_luks" "neovim_config" "boot_menu_timeout" "ssh_service" "ssh_keys" "git_config" "kanata_setup" "vesktop_setup" "spicetify_setup" "webapps_cleanup" "themes_setup" "plugins_setup" "stow_config" "extras_setup")
+MODULE_NAMES=("System Dependencies" "Shell Setup (zsh)" "SDDM Setup" "Layout Setup" "Remote LUKS" "Neovim Config" "Boot Menu Timeout" "SSH Service" "SSH Keys" "Git Config" "Kanata Setup" "Vesktop Setup" "Spicetify Setup" "WebApps Cleanup" "Themes Setup" "Plugins Setup" "Stow Config" "Extras Setup")
 
 # Utility functions
 print_header() {
@@ -124,10 +124,11 @@ install_sddm_setup() {
 install_layout_setup() {
   local skip_confirm="$1"
   if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Setup Ergo-L keyboard layout for LUKS/SDDM?"; then
-    limine_setup_exists="1"
-    sudo localectl set-x11-keymap fr pc105 ergol_iso
+    boot_rebuild_needed="1"
     sudo cp ~/dotfiles/extras/ergol-boot.map /usr/share/kbd/keymaps/i386/qwerty/
     sudo cp ~/dotfiles/extras/vconsole.conf /etc/vconsole.conf
+    # After the copy, so the XKB lines the unlock screen reads are not overwritten
+    sudo localectl --no-convert set-x11-keymap fr pc105 ergol_iso
   else
     echo -e "${GREEN}Skipping keyboard layout setup.${NC}"
   fi
@@ -136,16 +137,20 @@ install_layout_setup() {
 install_remote_luks() {
   local skip_confirm="$1"
   if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Setup remote SSH unlock for LUKS encryption?"; then
-    limine_setup_exists="1"
-    yay -S --noconfirm --needed busybox tinyssh mkinitcpio-netconf mkinitcpio-tinyssh mkinitcpio-utils
-    sudo sed -i 's/".*quiet splash"/"quiet splash ip=:::::eth0:dhcp"/g' "/etc/default/limine"
-    sudo sed -i 's/\(^H.*\)encrypt /\1netconf tinyssh encryptssh /g' "/etc/mkinitcpio.conf.d/omarchy_hooks.conf"
-    sudo sed -i 's/\(^.*11.*$\)/  #\1/g' "/usr/lib/initcpio/install/encryptssh"
+    if ! yay -S --noconfirm --needed busybox tinyssh mkinitcpio-netconf mkinitcpio-tinyssh mkinitcpio-utils; then
+      print_error "Failed to install remote unlock packages"
+      return 1
+    fi
+    boot_rebuild_needed="1"
     sudo cp ~/dotfiles/extras/root_key /etc/tinyssh/root_key
     sudo chmod 600 /etc/tinyssh/root_key
-    sudo sh -c 'tinyssh-convert /etc/tinyssh/sshkeydir < /etc/ssh/ssh_host_ed25519_key'
+    if ! sudo test -d /etc/tinyssh/sshkeydir; then
+      sudo sh -c 'tinyssh-convert /etc/tinyssh/sshkeydir < /etc/ssh/ssh_host_ed25519_key'
+    fi
     sudo chmod 700 /etc/tinyssh/sshkeydir
     sudo chmod 600 /etc/tinyssh/sshkeydir/ed25519.pk
+    sudo omarchy-boot-cmdline set remote-luks "ip=:::::eth0:dhcp"
+    sudo cp ~/dotfiles/extras/zz-remote-luks.conf /etc/mkinitcpio.conf.d/zz-remote-luks.conf
   else
     echo -e "${GREEN}Skipping remote SSH unlock setup.${NC}"
   fi
@@ -193,16 +198,21 @@ install_neovim_config() {
   fi
 }
 
-install_limine_config() {
+install_boot_menu_timeout() {
   local skip_confirm="$1"
-  if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Tweak Limine config?"; then
-    limine_setup_exists="1"
-    sudo sed -i 's/^#.*timeout.*$/timeout: 1/g' "/boot/limine.conf"
-    sudo sed -i 's/\(branding_color: \)2/\14\ninterface_help_color: 4/g' "/boot/limine.conf"
-    sudo sed -i 's/\(term_back.*d: \).*$/\1000000/g' "/boot/limine.conf"
-    sudo sed -i 's/\(backdrop: \).*$/\1000000/g' "/boot/limine.conf"
+  local loader_conf="/boot/loader/loader.conf"
+  if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Set boot menu timeout to 1 second?"; then
+    if [[ ! -f "$loader_conf" ]]; then
+      print_error "$loader_conf not found (is systemd-boot installed?)"
+      return 1
+    fi
+    if grep -q '^timeout ' "$loader_conf"; then
+      sudo sed -i 's/^timeout .*/timeout 1/' "$loader_conf"
+    else
+      echo "timeout 1" | sudo tee -a "$loader_conf" >/dev/null
+    fi
   else
-    echo -e "${GREEN}Skipping Limine config.${NC}"
+    echo -e "${GREEN}Skipping boot menu timeout.${NC}"
   fi
 }
 
@@ -470,13 +480,13 @@ full_install() {
       localectl status | grep ergol &>/dev/null && skip_reason="Ergo-L layout already set"
       ;;
     "remote_luks")
-      [[ -f /etc/tinyssh/root_key ]] && skip_reason="TinySSH config already found"
+      [[ -f /etc/mkinitcpio.conf.d/zz-remote-luks.conf ]] && skip_reason="Remote unlock already configured"
       ;;
     "neovim_config")
       [[ -f ~/.config/nvim/lua/plugins/yazi.lua && -f ~/.luarocks/lib/lua/5.1/lua-utf8.so ]] && skip_reason="Neovim config and luautf8 already installed"
       ;;
-    "limine_config")
-      grep 'timeout: 1' /boot/limine.conf &>/dev/null && skip_reason="Limine already configured"
+    "boot_menu_timeout")
+      grep -qx 'timeout 1' /boot/loader/loader.conf 2>/dev/null && skip_reason="Boot menu timeout already set"
       ;;
     "ssh_service")
       systemctl is-active --quiet sshd.service 2>/dev/null && skip_reason="SSHD service already running"
@@ -651,11 +661,14 @@ selective_install() {
 }
 
 finish_install() {
-  if [[ -n "$limine_setup_exists" ]]; then
+  if [[ -n "$boot_rebuild_needed" ]]; then
     echo
-    echo -e "${GREEN}Updating limine...${NC}"
+    echo -e "${GREEN}Rebuilding boot images...${NC}"
     echo
-    sudo limine-update
+    if ! sudo omarchy-boot-rebuild; then
+      print_error "Boot image rebuild failed. Fix it before rebooting."
+      return 1
+    fi
   fi
 
   echo
