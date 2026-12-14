@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.4](https://github.com/poipoi/omawall-plus/compare/v1.5.3...v1.5.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* load on Omarchy 4.6.1, which removed `ScreenMoveRemap`; the background service failed to start, so the wallpaper folder appeared empty. The plugin now ships its own copy
+
 ## [1.5.3](https://github.com/poipoi/omawall-plus/compare/v1.5.2...v1.5.3) (2026-11-21)
 
 
