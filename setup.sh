@@ -50,10 +50,7 @@ confirm_action() {
 install_system_deps() {
   echo -e "${YELLOW}Installing system dependencies...${NC}"
 
-  mkdir -p "$HOME/.config/Thunar" || print_error "Failed to create Thunar config directory"
-  mkdir -p "$HOME/.config/xfce4" || print_error "Failed to create xfce4 config directory"
-
-  if ! yay -S --noconfirm --needed base-devel gcc make yazi ffmpeg perl-image-exiftool mediainfo rich-cli dua-cli 7zip rar ouch nushell jq sshfs rsync poppler lsof fzf tumbler zoxide glow grc eza tree-sitter-cli npm pandoc-cli nwg-displays libcanberra sound-theme-freedesktop resvg imagemagick ueberzugpp git ripgrep fd unzip neovim trash-cli bat fastfetch stow man-db less zsh; then
+  if ! yay -S --noconfirm --needed base-devel gcc make yazi ffmpeg perl-image-exiftool mediainfo rich-cli dua-cli 7zip rar ouch nushell jq sshfs rsync poppler lsof fzf zoxide glow grc eza tree-sitter-cli npm pandoc-cli nwg-displays libcanberra sound-theme-freedesktop resvg imagemagick ueberzugpp git ripgrep fd unzip neovim trash-cli bat fastfetch stow man-db less zsh; then
     print_error "Failed to install base packages"
     return 1
   fi
@@ -68,18 +65,12 @@ install_system_deps() {
     return 1
   fi
 
-  if ! yay -S --noconfirm --needed thunar thunar-archive-plugin thunar-media-tags-plugin xarchiver; then
-    print_error "Failed to install thunar and plugins"
-    return 1
+  # All at once: they depend on each other, and naming a missing one fails the lot
+  local fcitx_pkgs=()
+  mapfile -t fcitx_pkgs < <(pacman -Qq | grep '^fcitx5')
+  if ((${#fcitx_pkgs[@]})); then
+    yay -Rs --noconfirm "${fcitx_pkgs[@]}" || print_error "Failed to remove fcitx5"
   fi
-
-  yay -R --noconfirm nautilus 2>/dev/null || true
-  yay -R --noconfirm typora 2>/dev/null || true
-  yay -R --noconfirm 1password-cli 2>/dev/null || true
-  yay -R --noconfirm 1password-beta 2>/dev/null || true
-  yay -R --noconfirm fcitx5-qt 2>/dev/null || true
-  yay -R --noconfirm fcitx5-gtk 2>/dev/null || true
-  yay -R --noconfirm fcitx5 2>/dev/null || true
   mkdir -p "$HOME/.local/bin"
   ln -s "$(command -v 7z)" "$HOME/.local/bin/7zz"
 

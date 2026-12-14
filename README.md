@@ -80,7 +80,7 @@ Automatically backs up:
 
 ### Utilities
 
-- **Thunar**: File manager with plugins
+- **Folio**: Omarchy's file manager (`SUPER + SHIFT + E`)
 
 ## ⚙️ Configuration
 

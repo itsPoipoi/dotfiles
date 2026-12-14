@@ -39,7 +39,7 @@ hl.bind("mouse:276", hl.dsp.send_shortcut({ mods = "CTRL + SHIFT", key = "Y", wi
 
 -- Application bindings
 o.bind("SUPER + E", "Yazi", "uwsm-app -- xdg-terminal-exec --hold kitty @ send-text y'\r'")
-o.bind("SUPER + SHIFT + E", "Thunar", "uwsm-app -- thunar")
+o.bind("SUPER + SHIFT + E", "File manager", { omarchy = "files" })
 o.bind("SUPER + B", "Browser", "omarchy-launch-or-focus floorp")
 o.rebind("SUPER + SHIFT + B", "Neflix (Opera)", "omarchy-launch-or-focus opera")
 o.rebind("SUPER + M", "Music", "omarchy-launch-or-focus spotify")
