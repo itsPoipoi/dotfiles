@@ -9,8 +9,8 @@ BLUE=$'\e[0;34m'
 NC=$'\e[0m' # No Color
 
 # Global variables
-MODULES=("system_deps" "shell_setup" "sddm_setup" "layout_setup" "remote_luks" "neovim_config" "boot_menu_timeout" "ssh_service" "ssh_keys" "git_config" "kanata_setup" "vesktop_setup" "spicetify_setup" "webapps_cleanup" "themes_setup" "plugins_setup" "stow_config" "extras_setup")
-MODULE_NAMES=("System Dependencies" "Shell Setup (zsh)" "SDDM Setup" "Layout Setup" "Remote LUKS" "Neovim Config" "Boot Menu Timeout" "SSH Service" "SSH Keys" "Git Config" "Kanata Setup" "Vesktop Setup" "Spicetify Setup" "WebApps Cleanup" "Themes Setup" "Plugins Setup" "Stow Config" "Extras Setup")
+MODULES=("system_deps" "shell_setup" "sddm_setup" "layout_setup" "remote_luks" "neovim_config" "boot_menu_timeout" "ssh_service" "ssh_keys" "git_config" "kanata_setup" "vesktop_setup" "spicetify_setup" "webapps_cleanup" "themes_setup" "plugins_setup" "stow_config" "voxtype_setup" "extras_setup")
+MODULE_NAMES=("System Dependencies" "Shell Setup (zsh)" "SDDM Setup" "Layout Setup" "Remote LUKS" "Neovim Config" "Boot Menu Timeout" "SSH Service" "SSH Keys" "Git Config" "Kanata Setup" "Vesktop Setup" "Spicetify Setup" "WebApps Cleanup" "Themes Setup" "Plugins Setup" "Stow Config" "Voxtype Setup" "Extras Setup")
 
 # Utility functions
 print_header() {
@@ -381,6 +381,32 @@ install_stow_config() {
   fi
 }
 
+install_voxtype_setup() {
+  local skip_confirm="$1"
+  local config="$HOME/.config/voxtype/config.toml"
+  if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Setup Voxtype dictation (English/French, 1.6 GB model)?"; then
+    # Link our config first: the installer downloads the model it names
+    mkdir -p "$HOME/.config/voxtype"
+    if [[ -f "$config" && ! "$config" -ef "$HOME/dotfiles/voxtype/.config/voxtype/config.toml" ]]; then
+      mv "$config" "$config.bak"
+    fi
+    if ! stow -d "$HOME/dotfiles" -t "$HOME" --restow voxtype; then
+      print_error "Failed to link the Voxtype config"
+      return 1
+    fi
+    if ! omarchy-install-dictation-voxtype || ! command -v voxtype >/dev/null; then
+      print_error "Voxtype was not installed"
+      return 1
+    fi
+    if omarchy-hw-vulkan; then
+      sudo voxtype setup gpu --enable || print_error "Failed to enable GPU acceleration"
+      systemctl --user restart voxtype
+    fi
+  else
+    echo -e "${GREEN}Skipping Voxtype setup.${NC}"
+  fi
+}
+
 install_extras_setup() {
   local skip_confirm="$1"
   if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Install extra essential programs now? (Floorp, VLC, EasyEffects...)"; then
@@ -502,6 +528,9 @@ full_install() {
       ;;
     "plugins_setup")
       [[ -d ~/.config/omarchy/plugins/bibek.menu ]] && skip_reason="Omarchy plugins already installed"
+      ;;
+    "voxtype_setup")
+      command -v voxtype >/dev/null && [[ -f ~/.local/share/voxtype/models/ggml-large-v3-turbo.bin ]] && skip_reason="Voxtype already set up"
       ;;
     "webapps_cleanup")
       [[ ! -f /home/poipoi/.local/share/applications/Basecamp.desktop ]] && skip_reason="Webapps already cleaned up"
