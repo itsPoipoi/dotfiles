@@ -15,6 +15,9 @@ omarchy_preinstalled_bindings = false
 package.preload["default.hypr.monitor-workspaces"] = function() return dofile(os.getenv("HOME") .. "/.config/hypr/classic-workspaces.lua") end
 
 -- Load Omarchy defaults.
+-- Your own gestures replace Omarchy's defaults.
+omarchy_default_gestures = false
+
 require("default.hypr.omarchy")
 
 -- Put your personal overrides in these files. They're loaded after Omarchy's
