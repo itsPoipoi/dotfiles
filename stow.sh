@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 if [[ -z $STOW_FOLDERS ]]; then
-    STOW_FOLDERS="crashwatch,fastfetch,fd,hypr,imv,kitty,lazygit,opencode,voxtype,yazi,zshrc"
+    STOW_FOLDERS="crashwatch,fastfetch,fd,hypr,kitty,lazygit,opencode,voxtype,yazi,zshrc"
 fi
 
 if [[ -z $DOTFILES ]]; then

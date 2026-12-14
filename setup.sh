@@ -411,21 +411,10 @@ install_extras_setup() {
   local skip_confirm="$1"
   if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Install extra essential programs now? (Floorp, VLC, EasyEffects...)"; then
     yay -S --noconfirm --needed vlc vlc-plugins-all floorp-bin opera easyeffects lsp-plugins calf libdeep_filter_ladspa-bin qbittorrent ookla-speedtest-bin
-    set_filetypes_img
     set_filetypes_vid
   else
-    set_filetypes_img
     echo -e "${GREEN}Skipping extras.${NC}"
   fi
-}
-
-set_filetypes_img() {
-  xdg-mime default imv-dir.desktop image/jpeg
-  xdg-mime default imv-dir.desktop image/png
-  xdg-mime default imv-dir.desktop image/gif
-  xdg-mime default imv-dir.desktop image/webp
-  xdg-mime default imv-dir.desktop image/bmp
-  xdg-mime default imv-dir.desktop image/tiff
 }
 
 set_filetypes_vid() {
