@@ -79,9 +79,7 @@ Item {
   //
   // Hyprland refuses direct scanout while any overlay-layer surface exists on
   // a monitor, so an idle canvas makes fullscreen games composite each frame.
-  // It steps aside under a fullscreen window. Ordinary notifications are
-  // silenced there (`quietReason`), so it maps only for cards that get
-  // through quiet.
+  // It steps aside under a fullscreen window until a card arrives.
   // Bumped after Hyprland's window snapshot refreshes, so fullscreenOn() re-evaluates.
   property int hyprRevision: 0
 
@@ -651,7 +649,8 @@ Item {
 
     // Quiet (manual Do Not Disturb or a fullscreen window on the target display)
     // still records it (unless ephemeral), straight to history.
-    var muted = Delivery.quietReason(row, doNotDisturb, fullscreenOn(targetDisplayName))
+    // Unlike upstream, fullscreen windows do not quiet notifications.
+    var muted = Delivery.quietReason(row, doNotDisturb, false)
     if (muted) {
       if (!Delivery.isEphemeral(row)) {
         storeRecord(row, muted)
