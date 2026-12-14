@@ -61,6 +61,8 @@ hl.window_rule({
 		initial_class = "steam.*",
 		initial_title = "Steam",
 	},
+  float = true,
+  center = true,
 	workspace = 7,
 	size = "1800 1000",
   opacity = "1 0.02 override"
@@ -76,6 +78,10 @@ hl.window_rule({
 	size = "350 800",
   opacity = "1 0.8 override"
 })
+
+if hl.plugin and hl.plugin.hyprbars then
+	hl.window_rule({ match = { initial_class = "steam.*" }, ["hyprbars:no_bar"] = true })
+end
 
 -- Path of Exile 2
 hl.window_rule({
