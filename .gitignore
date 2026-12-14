@@ -1,0 +1,16 @@
+# Nextcloud desktop client sync files
+.nextcloudsync.log
+.owncloudsync.log
+.sync_*.db*
+._sync_*.db*
+.csync_journal.db*
+
+# Partial downloads
+.*.~*
+
+# Conflict copies
+*(conflicted copy *
+*_conflict-*
+
+# Virtual file placeholders
+*.nextcloud
