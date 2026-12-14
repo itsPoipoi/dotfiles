@@ -54,6 +54,9 @@ language = ["en", "fr"]
 # Load the model only while dictating, to leave GPU memory free
 on_demand_loading = true
 
+# Transcribe in a subprocess so all GPU memory is released afterwards
+gpu_isolation = true
+
 # Translate non-English speech to English
 translate = false
 
