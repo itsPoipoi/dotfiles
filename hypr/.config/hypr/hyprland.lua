@@ -30,6 +30,10 @@ require("hypr.bindings")
 require("hypr.looknfeel")
 require("hypr.autostart")
 
+-- Both monitors run at 1x; Omarchy's default of 2 makes XWayland apps (Steam) huge.
+-- Set here because nwg-displays regenerates monitors.lua.
+hl.env("GDK_SCALE", "1")
+
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
