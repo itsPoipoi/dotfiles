@@ -37,6 +37,12 @@ hl.env("GDK_SCALE", "1")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- Title bars on floating windows: off everywhere for now. Remove this block to
+-- bring them back. The guard is needed: the rule only exists once hyprbars loads.
+if hl.plugin and hl.plugin.hyprbars then
+	hl.window_rule({ match = { class = ".*" }, ["hyprbars:no_bar"] = true })
+end
+
 -- # Mark Gamescope as game content
 hl.window_rule({
 	match = {
