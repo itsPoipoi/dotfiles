@@ -51,6 +51,9 @@ model = "large-v3-turbo"
 # See: https://github.com/openai/whisper#available-models-and-languages
 language = ["en", "fr"]
 
+# Load the model only while dictating, to leave GPU memory free
+on_demand_loading = true
+
 # Translate non-English speech to English
 translate = false
 
