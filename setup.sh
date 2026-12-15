@@ -398,6 +398,8 @@ install_voxtype_setup() {
       print_error "Voxtype was not installed"
       return 1
     fi
+    # Silence filter (stops Whisper inventing text on empty recordings)
+    voxtype setup vad || print_error "Failed to download the VAD model"
     if omarchy-hw-vulkan; then
       sudo voxtype setup gpu --enable || print_error "Failed to enable GPU acceleration"
       systemctl --user restart voxtype

@@ -63,6 +63,13 @@ translate = false
 # Number of CPU threads for inference (omit for auto-detection)
 # threads = 4
 
+[vad]
+# Drop recordings with no speech before transcription: without this, Whisper
+# invents text ("Thank you.") for silence. Silero model: voxtype setup vad
+enabled = true
+backend = "whisper"
+threshold = 0.5
+
 [output]
 # Primary output mode: "type" or "clipboard"
 # - type: Simulates keyboard input at cursor position (requires ydotool)
@@ -95,6 +102,9 @@ on_recording_stop = false
 
 # Show notification with transcribed text after transcription completes
 on_transcription = false
+
+# The Voxtype on-screen display already says when no speech was heard
+on_no_speech = false
 
 # [text]
 # Text processing options (word replacements, spoken punctuation)
