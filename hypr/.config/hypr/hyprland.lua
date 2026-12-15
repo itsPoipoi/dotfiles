@@ -270,6 +270,13 @@ hl.window_rule({
 	size = "900 700",
 })
 
+-- Faugus Launcher: always float (it only floats on its own in the non-resizable List mode).
+hl.window_rule({
+	match = { class = "io.github.Faugus.faugus-launcher" },
+	float = true,
+	center = true,
+})
+
 -- Floorp Extensions (Bitwarden)
 hl.on("window.open", function(w)
   if w.class ~= "floorp" then return end
