@@ -8,6 +8,9 @@ hl.unbind("SUPER + ALT + S")
 hl.unbind("SUPER + SHIFT + F")
 hl.unbind("SUPER + SHIFT + RETURN")
 hl.unbind("SUPER + SHIFT + CTRL + A")
+hl.unbind("ALT + Alt_R")
+hl.unbind("ISO_Level3_Shift")
+hl.unbind("ALT + SPACE")
 
 -- My bindings
 o.bind("SUPER + SHIFT + K", "Keybindings", "omarchy-menu-keybindings")
@@ -34,6 +37,14 @@ o.rebind("ALT + XF86AudioRaiseVolume", "Volume up", { audio = "raise" }, { locke
 o.rebind("ALT + XF86AudioLowerVolume", "Volume down", { audio = "lower" }, { locked = true, repeating = true })
 
 -- Microphone controls
+-- Dictation: hold Left Alt + Right Alt to talk. Right Alt is AltGr on Ergo-L (ISO_Level3_Shift)
+-- and plain Alt_R on the second layout.
+if o.dictation_installed() then
+  for _, key in ipairs({ "ALT + ISO_Level3_Shift", "ALT + Alt_R" }) do
+    o.bind_hold(key, "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+  end
+end
+
 o.bind("ALT + Equal", "Mute microphone", "omarchy-audio-input-mute; canberra-gtk-play -i device-removed -V 15", { locked = true })
 hl.bind("Equal", hl.dsp.send_shortcut({ mods = "CTRL + SHIFT", key = "M", window = "class:^(vesktop)$" }), {non_consuming = true})
 hl.bind("mouse:276", hl.dsp.send_shortcut({ mods = "CTRL + SHIFT", key = "Y", window = "class:^(vesktop)$" }), {non_consuming = true, ignore_mods = true})
