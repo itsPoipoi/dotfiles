@@ -53,6 +53,8 @@ end
 hl.bind("Equal", vesktop("toggleMute"), { non_consuming = true })
 hl.bind("mouse:276", vesktop("pushToTalk:down"), { non_consuming = true, ignore_mods = true })
 hl.bind("mouse:276", vesktop("pushToTalk:up"), { non_consuming = true, ignore_mods = true, release = true })
+hl.bind("mouse:275", vesktop("pushToMute:down"), { non_consuming = true, ignore_mods = true })
+hl.bind("mouse:275", vesktop("pushToMute:up"), { non_consuming = true, ignore_mods = true, release = true })
 
 -- Application bindings
 o.bind("SUPER + E", "Yazi", "uwsm-app -- xdg-terminal-exec --hold kitty @ send-text y'\r'")
