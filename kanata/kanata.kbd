@@ -40,8 +40,8 @@
 
 (deflayer navigation
             F1    F2    F3   F4   F5   F6    F7  F8  F9  F10  F11  F12 lrld
-            S-tab home  up   end  pgup prnt  7   8   9   0
- @caps      tab   lft  down  rght pgdn ins   4   5   6   0
+            S-tab home  up   end  pgup prnt  7   8   9   0   mfwd
+ @caps      tab   lft  down  rght pgdn ins   4   5   6   0   mbck
  @lsft prev next  pp  voldwn volu  _   mute  1   2   3   0
                   @del           @spc           @esc
 )
