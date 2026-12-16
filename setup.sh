@@ -360,6 +360,7 @@ install_plugins_setup() {
     omarchy plugin add https://github.com/SirJul1337/omarchy-lock-explorer.git --enable --yes
     \cp -r "$HOME/dotfiles/extras/poipoi.notifications/" "$HOME/.config/omarchy/plugins/"
     \cp -r "$HOME/dotfiles/extras/poipoi.omawall/" "$HOME/.config/omarchy/plugins/"
+    \cp -r "$HOME/dotfiles/extras/poipoi.workspaces/" "$HOME/.config/omarchy/plugins/"
     sudo tee ~/.config/omarchy/hooks/post-update.d/update-plugins.hook  >/dev/null <<'EOF'
 #!/bin/bash
 omarchy plugin update --yes
