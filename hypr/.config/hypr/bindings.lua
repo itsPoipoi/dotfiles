@@ -36,7 +36,6 @@ o.rebind("XF86AudioLowerVolume", "Volume down", "omarchy-audio-output-volume -1"
 o.rebind("ALT + XF86AudioRaiseVolume", "Volume up", { audio = "raise" }, { locked = true, repeating = true })
 o.rebind("ALT + XF86AudioLowerVolume", "Volume down", { audio = "lower" }, { locked = true, repeating = true })
 
--- Microphone controls
 -- Dictation: hold Left Alt + Right Alt to talk. Right Alt is AltGr on Ergo-L (ISO_Level3_Shift)
 -- and plain Alt_R on the second layout.
 if o.dictation_installed() then
@@ -45,9 +44,15 @@ if o.dictation_installed() then
   end
 end
 
+-- Microphone controls
 o.bind("ALT + Equal", "Mute microphone", "omarchy-audio-input-mute; canberra-gtk-play -i device-removed -V 15", { locked = true })
-hl.bind("Equal", hl.dsp.send_shortcut({ mods = "CTRL + SHIFT", key = "M", window = "class:^(vesktop)$" }), {non_consuming = true})
-hl.bind("mouse:276", hl.dsp.send_shortcut({ mods = "CTRL + SHIFT", key = "Y", window = "class:^(vesktop)$" }), {non_consuming = true, ignore_mods = true})
+-- Vesktop, through its control socket
+local function vesktop(action)
+  return hl.dsp.exec_cmd('echo "run-shortcut ' .. action .. '" | socat - UNIX-CONNECT:"$XDG_RUNTIME_DIR/vesktop.sock"')
+end
+hl.bind("Equal", vesktop("toggleMute"), { non_consuming = true })
+hl.bind("mouse:276", vesktop("pushToTalk:down"), { non_consuming = true, ignore_mods = true })
+hl.bind("mouse:276", vesktop("pushToTalk:up"), { non_consuming = true, ignore_mods = true, release = true })
 
 -- Application bindings
 o.bind("SUPER + E", "Yazi", "uwsm-app -- xdg-terminal-exec --hold kitty @ send-text y'\r'")
