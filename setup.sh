@@ -192,15 +192,15 @@ install_neovim_config() {
 install_boot_menu_timeout() {
   local skip_confirm="$1"
   local loader_conf="/boot/loader/loader.conf"
-  if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Set boot menu timeout to 1 second?"; then
+  if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Set boot menu timeout to 0 second?"; then
     if [[ ! -f "$loader_conf" ]]; then
       print_error "$loader_conf not found (is systemd-boot installed?)"
       return 1
     fi
     if grep -q '^timeout ' "$loader_conf"; then
-      sudo sed -i 's/^timeout .*/timeout 1/' "$loader_conf"
+      sudo sed -i 's/^timeout .*/timeout 0/' "$loader_conf"
     else
-      echo "timeout 1" | sudo tee -a "$loader_conf" >/dev/null
+      echo "timeout 0" | sudo tee -a "$loader_conf" >/dev/null
     fi
   else
     echo -e "${GREEN}Skipping boot menu timeout.${NC}"
