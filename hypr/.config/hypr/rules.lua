@@ -56,10 +56,17 @@ hl.window_rule({
 	immediate = true,
 })
 
--- Path of Building
+-- Path of Building / SolvedExile
 hl.window_rule({
 	match = {
 		initial_class = "steam_app_4161373750",
+	},
+	workspace = 6,
+})
+
+hl.window_rule({
+	match = {
+		initial_class = ".*chrome.+solvedexile.*",
 	},
 	workspace = 6,
 })
