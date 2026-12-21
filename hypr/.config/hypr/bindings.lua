@@ -1,6 +1,7 @@
 -- Remove default bindings
 hl.unbind("SUPER + W")
 hl.unbind("SUPER + I")
+hl.unbind("SUPER + L")
 hl.unbind("SUPER + Slash")
 hl.unbind("SUPER + code:21")
 hl.unbind("SUPER + code:61")
