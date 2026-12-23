@@ -11,6 +11,16 @@ set_state() {
   printf '%s' "$1" > "$STATE_FILE"
 }
 
+# Automatic (focus-driven) switches leave a marker and stay silent. A marker older
+# than a few seconds is a leftover and must not mute a manual switch.
+auto_switch() {
+  local marker="$STATE_FILE-auto-$1" age
+  [[ -e "$marker" ]] || return 1
+  age=$(($(date +%s) - $(stat -c %Y "$marker")))
+  rm -f "$marker"
+  ((age <= 5))
+}
+
 # Wait for kanata's TCP server to come up
 until exec 3<>"/dev/tcp/127.0.0.1/$PORT"; do sleep 0.5; done 2>/dev/null
 
@@ -20,11 +30,13 @@ while IFS= read -r line <&3; do
   new=$(jq -r '.ConfigFileReload.new // empty' <<<"$line" 2>/dev/null)
   [[ -z "$new" ]] && continue
   if [[ "$new" == *-g.kbd ]]; then
-    set_state game
-    notify-send -t 750 "🎮️   Kanata:  GAME"
+    state=game message="🎮️   Kanata:  GAME"
   else
-    set_state default
-    notify-send -t 750 "💻   Kanata:  DEFAULT"
+    state=default message="💻   Kanata:  DEFAULT"
   fi
+  previous=$(<"$STATE_FILE")
+  set_state "$state"
+  auto_switch "$state" && continue
+  [[ "$state" == "$previous" ]] || notify-send -t 750 "$message"
 done
 exit 1  # connection lost -> let systemd restart us

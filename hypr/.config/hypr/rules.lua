@@ -240,6 +240,56 @@ hl.window_rule({
 	size = "900 700",
 })
 
+-- Kanata follows the focused window: game layer for games, default otherwise.
+-- Games are windows tagged "game" or with content type "game" (see rules.lua).
+-- kanata-notify.service writes the state file after each switch. It only notifies
+-- for manual ones, so automatic ones leave a marker file behind for it.
+local kanata_state = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/kanata-state"
+local kanata_requested
+
+local function is_game(w)
+	if not w then return false end
+	if w.content_type == "game" then return true end
+	for _, tag in ipairs(w.tags or {}) do
+		-- Tags added by window rules end in "*"
+		if tag == "game" or tag == "game*" then return true end
+	end
+	return false
+end
+
+local function sync_kanata_layer()
+	local file = io.open(kanata_state, "r")
+	if not file then return end -- Kanata is off, leave it alone
+	local current = file:read("*a")
+	file:close()
+
+	local wanted = is_game(hl.get_active_window()) and "game" or "default"
+	-- The file lags behind a pending switch, so also compare with the last request
+	if wanted == current and (kanata_requested or wanted) == wanted then return end
+	kanata_requested = wanted
+
+	local marker = io.open(kanata_state .. "-auto-" .. wanted, "w")
+	if marker then marker:close() end
+
+	-- Index of the --cfg in kanata.service: 0 = kanata.kbd, 1 = kanata-g.kbd
+	local index = wanted == "game" and 1 or 0
+	hl.exec_cmd([[echo '{"ReloadNum":{"index":]] .. index .. [[}}' | socat - TCP:127.0.0.1:5829]])
+end
+
+-- Short delay so focus has settled, e.g. after closing a window. One focus change
+-- fires several events, so only one sync is queued at a time.
+local kanata_sync_queued = false
+for _, event in ipairs({ "window.active", "window.destroy", "workspace.active", "workspace.special_active", "monitor.focused" }) do
+	hl.on(event, function()
+		if kanata_sync_queued then return end
+		kanata_sync_queued = true
+		hl.timer(function()
+			kanata_sync_queued = false
+			sync_kanata_layer()
+		end, { timeout = 50, type = "oneshot" })
+	end)
+end
+
 -- Floorp Extensions (Bitwarden)
 hl.on("window.open", function(w)
   if w.class ~= "floorp" then return end

@@ -50,7 +50,7 @@ confirm_action() {
 install_system_deps() {
   echo -e "${YELLOW}Installing system dependencies...${NC}"
 
-  if ! yay -S --noconfirm --needed base-devel gcc make yazi ffmpeg perl-image-exiftool mediainfo rich-cli dua-cli 7zip rar ouch nushell jq sshfs rsync poppler lsof fzf zoxide glow grc eza tree-sitter-cli npm pandoc-cli nwg-displays libcanberra sound-theme-freedesktop resvg imagemagick ueberzugpp git ripgrep fd unzip neovim trash-cli bat fastfetch stow man-db less zsh; then
+  if ! yay -S --noconfirm --needed base-devel gcc make yazi ffmpeg perl-image-exiftool mediainfo rich-cli dua-cli 7zip rar ouch nushell jq socat sshfs rsync poppler lsof fzf zoxide glow grc eza tree-sitter-cli npm pandoc-cli nwg-displays libcanberra sound-theme-freedesktop resvg imagemagick ueberzugpp git ripgrep fd unzip neovim trash-cli bat fastfetch stow man-db less zsh; then
     print_error "Failed to install base packages"
     return 1
   fi
