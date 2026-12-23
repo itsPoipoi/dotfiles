@@ -47,15 +47,10 @@ end
 
 -- Microphone controls
 o.bind("ALT + Equal", "Mute microphone", "omarchy-audio-input-mute; canberra-gtk-play -i device-removed -V 15", { locked = true })
--- Vesktop, through its control socket
-local function vesktop(action)
-  return hl.dsp.exec_cmd('echo "run-shortcut ' .. action .. '" | socat - UNIX-CONNECT:"$XDG_RUNTIME_DIR/vesktop.sock"')
-end
-hl.bind("Equal", vesktop("toggleMute"), { non_consuming = true })
-hl.bind("mouse:276", vesktop("pushToTalk:down"), { non_consuming = true, ignore_mods = true })
-hl.bind("mouse:276", vesktop("pushToTalk:up"), { non_consuming = true, ignore_mods = true, release = true })
-hl.bind("mouse:275", vesktop("pushToMute:down"), { non_consuming = true, ignore_mods = true })
-hl.bind("mouse:275", vesktop("pushToMute:up"), { non_consuming = true, ignore_mods = true, release = true })
+-- Vesktop, through its global shortcuts. One bind covers both press and release.
+hl.bind("Equal", hl.dsp.global("vesktop:toggleMute"), { non_consuming = true })
+hl.bind("mouse:276", hl.dsp.global("vesktop:pushToTalk"), { non_consuming = true, ignore_mods = true })
+hl.bind("mouse:275", hl.dsp.global("vesktop:pushToMute"), { non_consuming = true, ignore_mods = true })
 
 -- Application bindings
 o.bind("SUPER + E", "Yazi", "uwsm-app -- xdg-terminal-exec --hold kitty @ send-text y'\r'")
