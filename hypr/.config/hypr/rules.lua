@@ -53,7 +53,6 @@ hl.window_rule({
 	},
 	workspace = 1,
 	content = "game",
-	immediate = true,
 })
 
 -- Path of Building / SolvedExile
