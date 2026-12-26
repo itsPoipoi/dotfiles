@@ -189,18 +189,21 @@ install_neovim_config() {
   fi
 }
 
+# Uses menu-hidden, not 0: with Windows on the same ESP, omarchy-boot-sync raises
+# "timeout 0" to 5. Hold Space at startup to see the menu, or boot Windows with:
+#   systemctl reboot --boot-loader-entry=auto-windows
 install_boot_menu_timeout() {
   local skip_confirm="$1"
   local loader_conf="/boot/loader/loader.conf"
-  if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Set boot menu timeout to 0 second?"; then
+  if [[ "$skip_confirm" == "--yes" ]] || confirm_action "Hide the boot menu?"; then
     if [[ ! -f "$loader_conf" ]]; then
       print_error "$loader_conf not found (is systemd-boot installed?)"
       return 1
     fi
     if grep -q '^timeout ' "$loader_conf"; then
-      sudo sed -i 's/^timeout .*/timeout 0/' "$loader_conf"
+      sudo sed -i 's/^timeout .*/timeout menu-hidden/' "$loader_conf"
     else
-      echo "timeout 0" | sudo tee -a "$loader_conf" >/dev/null
+      echo "timeout menu-hidden" | sudo tee -a "$loader_conf" >/dev/null
     fi
   else
     echo -e "${GREEN}Skipping boot menu timeout.${NC}"
@@ -495,7 +498,7 @@ full_install() {
       [[ -f ~/.config/nvim/lua/plugins/yazi.lua && -f ~/.luarocks/lib/lua/5.1/lua-utf8.so ]] && skip_reason="Neovim config and luautf8 already installed"
       ;;
     "boot_menu_timeout")
-      grep -qx 'timeout 1' /boot/loader/loader.conf 2>/dev/null && skip_reason="Boot menu timeout already set"
+      grep -qx 'timeout menu-hidden' /boot/loader/loader.conf 2>/dev/null && skip_reason="Boot menu already hidden"
       ;;
     "ssh_service")
       systemctl is-active --quiet sshd.service 2>/dev/null && skip_reason="SSHD service already running"
